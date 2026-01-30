@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sundar STEM PMC-5 Demo Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f0f8ff; }
+        .container { max-width: 800px; margin: auto; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1, h2 { color: #2e8b57; }
+        .question { margin-bottom: 20px; display: none; } /* Hidden by default */
+        .options { margin-left: 20px; }
+        button { background: #2e8b57; color: white; padding: 10px; border: none; cursor: pointer; margin: 10px 5px; }
+        button:hover { background: #228b22; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        #timer { font-size: 1.2em; color: red; text-align: center; }
+        #results { display: none; margin-top: 20px; }
+        #score { font-size: 1.5em; font-weight: bold; margin-bottom: 10px; }
+        .result-item { margin-bottom: 10px; }
+        .correct { color: green; }
+        .wrong { color: red; }
+        #instructions { display: block; } /* Show instructions first */
+        #nav { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sundat STEM PMC-5 Demo Test</h1>
+        <p id="timer">Timer will start after you click Next on this page.</p>
+        
+        <!-- Instructions Page -->
+        <div id="instructions" class="question">
+            <p><strong>Welcome, Grade 5 Students!</strong> This is a demo of the PMC-5 test to help you practice. PMC-5 stands for "Philippine Math Challenge for Grade 5," focusing on STEM skills. Here's how to attempt it:</p>
+            <ul>
+                <li>Read each question slowly and understand what it's asking.</li>
+                <li>Show your work on paper if needed (this demo is online, but practice writing).</li>
+                <li>Manage your time: Aim to finish in 10 minutes for this demo.</li>
+                <li>Guess if unsure, but think first!</li>
+                <li>Use Next/Previous to navigate. Click "Submit" at the end to check answers and learn.</li>
+            </ul>
+        </div>
+        
+        <!-- Question 1 -->
+        <div id="q1" class="question">
+            <h3>1. Math: What is 25 + 37?</h3>
+            <input type="text" id="q1-input" placeholder="Your answer">
+        </div>
+        
+        <!-- Question 2 -->
+        <div id="q2" class="question">
+            <h3>2. Science: Which planet is known as the "Red Planet"?</h3>
+            <div class="options">
+                <input type="radio" name="q2" value="A"> A) Earth<br>
+                <input type="radio" name="q2" value="B"> B) Mars<br>
+                <input type="radio" name="q2" value="C"> C) Venus<br>
+                <input type="radio" name="q2" value="D"> D) Jupiter
+            </div>
+        </div>
+        
+        <!-- Question 3 -->
+        <div id="q3" class="question">
+            <h3>3. Logic: If all cats are mammals and some mammals are pets, which is true?</h3>
+            <div class="options">
+                <input type="radio" name="q3" value="A"> A) All pets are cats<br>
+                <input type="radio" name="q3" value="B"> B) Some cats are pets<br>
+                <input type="radio" name="q3" value="C"> C) No mammals are pets<br>
+                <input type="radio" name="q3" value="D"> D) All mammals are cats
+            </div>
+        </div>
+        
+        <!-- Question 4 -->
+        <div id="q4" class="question">
+            <h3>4. Engineering: To build a strong bridge, what shape is best for the supports?</h3>
+            <div class="options">
+                <input type="radio" name="q4" value="A"> A) Circle<br>
+                <input type="radio" name="q4" value="B"> B) Triangle<br>
+                <input type="radio" name="q4" value="C"> C) Square<br>
+                <input type="radio" name="q4" value="D"> D) Rectangle
+            </div>
+        </div>
+        
+        <!-- Question 5 -->
+        <div id="q5" class="question">
+            <h3>5. Math/Science: A plant grows 2 cm per day. How tall will it be in 5 days if it starts at 5 cm?</h3>
+            <input type="text" id="q5-input" placeholder="Your answer (in cm)">
+        </div>
+        
+        <!-- Navigation Buttons -->
+        <div id="nav">
+            <button id="prevBtn" onclick="navigate(-1)" disabled>Previous</button>
+            <button id="nextBtn" onclick="navigate(1)">Next</button>
+        </div>
+        
+        <!-- Results (Hidden until submit) -->
+        <div id="results">
+            <h2>Your Results</h2>
+            <div id="score"></div>
+            <div id="detailed-results"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0; // Start with instructions (index 0)
+        const questions = ['instructions', 'q1', 'q2', 'q3', 'q4', 'q5']; // Array of question IDs
+        const totalQuestions = questions.length - 1; // Excluding instructions
+        let timeLeft = 600; // 10 minutes in seconds
+        const timerElement = document.getElementById('timer');
+        let timer; // Will be set when started
+
+        // Function to start the timer
+        function startTimer() {
+            timer = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerElement.textContent = `Time remaining: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    alert('Time\'s up! Submitting test.');
+                    submitTest();
+                } else {
+                    timeLeft--;
+                }
+            }, 1000);
+        }
+
+        // Correct answers (for checking)
+        const correctAnswers = {
+            q1: '62',
+            q2: 'B',
+            q3: 'B',
+            q4: 'B',
+            q5: '15'
+        };
+
+        // Show the current question
+        function showQuestion(index) {
+            questions.forEach((q, i) => {
+                document.getElementById(q).style.display = (i === index) ? 'block' : 'none';
+            });
+            document.getElementById('prevBtn').disabled = (index === 0);
+            const nextBtn = document.getElementById('nextBtn');
+            if (index === totalQuestions) {
+                nextBtn.textContent = 'Submit';
+                nextBtn.onclick = submitTest;
+            } else {
+                nextBtn.textContent = 'Next';
+                nextBtn.onclick = () => navigate(1);
+            }
+        }
+
+        // Navigate to next/previous question
+        function navigate(direction) {
+            const newIndex = currentQuestion + direction;
+            if (newIndex < 0) return; // Prevent going before instructions
+            if (newIndex > totalQuestions) return; // Prevent going after last question
+
+            // Start timer only when moving from instructions (index 0) to first question (index 1)
+            if (currentQuestion === 0 && direction === 1 && !timer) {
+                startTimer();
+            }
+
+            currentQuestion = newIndex;
+            showQuestion(currentQuestion);
+        }
+
+        // Submit the test and calculate results
+        function submitTest() {
+            if (timer) clearInterval(timer); // Stop timer if running
+            document.getElementById('nav').style.display = 'none'; // Hide navigation
+            document.getElementById('results').style.display = 'block';
+
+            // Collect user answers
+            const userAnswers = {
+                q1: document.getElementById('q1-input').value.trim().toLowerCase(),
+                q2: document.querySelector('input[name="q2"]:checked') ? document.querySelector('input[name="q2"]:checked').value : '',
+                q3: document.querySelector('input[name="q3"]:checked') ? document.querySelector('input[name="q3"]:checked').value : '',
+                q4: document.querySelector('input[name="q4"]:checked') ? document.querySelector('input[name="q4"]:checked').value : '',
+                q5: document.getElementById('q5-input').value.trim().toLowerCase().replace('cm', '').trim() // Remove 'cm' for comparison
+            };
+
+            // Calculate score
+            let correctCount = 0;
+            const resultsHtml = [];
+            for (let q in correctAnswers) {
+                const userAns = userAnswers[q];
+                const correctAns = correctAnswers[q];
+                const isCorrect = userAns === correctAns.toLowerCase();
+                if (isCorrect) correctCount++;
+                const status = isCorrect ? '<span class="correct">Correct</span>' : '<span class="wrong">Wrong</span>';
+                const correctText = isCorrect ? '' : ` (Correct: ${correctAns})`;
+                resultsHtml.push(`<div class="result-item"><strong>${q.toUpperCase()}:</strong> You chose "${userAns || 'None'}" - ${status}${correctText}</div>`);
+            }
+
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+            const message = percentage >= 80 ? 'Great job!' : 'Keep practicing!';
+            document.getElementById('score').innerHTML = `Score: ${correctCount}/${totalQuestions} (${percentage}%) - ${message}`;
+            document.getElementById('detailed-results').innerHTML = resultsHtml.join('');
+
+            alert('Test submitted! Check your results below.');
+        }
+
+        // Initialize
+        showQuestion(currentQuestion);
+    </script>
+</body>
+</html>
